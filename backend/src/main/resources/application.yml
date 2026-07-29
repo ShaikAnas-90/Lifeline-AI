@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: lifeline-ai-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lifeline_ai
+    username: postgres
+    password: postgres123
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  security:
+    jwt:
+      # Base64-encoded development secret; override via environment in production.
+      secret: MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUY=
+      access-token-validity-seconds: 3600
+      refresh-token-validity-seconds: 2592000

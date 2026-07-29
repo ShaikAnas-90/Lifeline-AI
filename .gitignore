@@ -1,0 +1,30 @@
+# Node / React Native
+node_modules/
+.expo/
+.expo-shared/
+android/
+ios/
+build/
+coverage/
+
+# Java / Spring Boot
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+target/
+
+# Python / misc
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
