@@ -1,5 +1,8 @@
 package com.lifelineai.service.impl;
 
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,17 +17,41 @@ public class EmergencyProtocolServiceImpl implements EmergencyProtocolService {
 
     private final EmergencyProtocolRepository emergencyProtocolRepository;
 
-    public EmergencyProtocolServiceImpl(EmergencyProtocolRepository emergencyProtocolRepository) {
+    public EmergencyProtocolServiceImpl(
+            EmergencyProtocolRepository emergencyProtocolRepository) {
         this.emergencyProtocolRepository = emergencyProtocolRepository;
     }
 
     @Override
+    public List<EmergencyProtocol> getAllVerifiedProtocols() {
+
+        return emergencyProtocolRepository
+                .findAllByVerifiedTrueOrderBySeverityRankAsc();
+    }
+
+    @Override
+    public EmergencyProtocol getVerifiedProtocolById(UUID protocolId) {
+
+        return emergencyProtocolRepository
+                .findByIdAndVerifiedTrue(protocolId)
+                .orElseThrow(() ->
+                        new BusinessException("Emergency protocol not found."));
+    }
+
+    @Override
     public EmergencyProtocol findVerifiedProtocolByCode(String code) {
-        EmergencyProtocol protocol = emergencyProtocolRepository.findByCode(code)
-            .orElseThrow(() -> new BusinessException("Emergency protocol not found"));
-        if (!Boolean.TRUE.equals(protocol.getVerified())) {
-            throw new BusinessException("Emergency protocol is not verified");
-        }
-        return protocol;
+
+        return emergencyProtocolRepository
+                .findByCode(code)
+                .filter(protocol -> Boolean.TRUE.equals(protocol.getVerified()))
+                .orElseThrow(() ->
+                        new BusinessException("Emergency protocol not found."));
+    }
+
+    @Override
+    public List<EmergencyProtocol> getProtocolsByCategory(UUID categoryId) {
+
+        return emergencyProtocolRepository
+                .findAllByCategoryIdAndVerifiedTrueOrderBySeverityRankAsc(categoryId);
     }
 }

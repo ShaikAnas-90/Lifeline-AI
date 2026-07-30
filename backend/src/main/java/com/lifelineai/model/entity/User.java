@@ -65,12 +65,26 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<EmergencyContact> emergencyContacts = new HashSet<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<EmergencyRequest> emergencyRequests = new HashSet<>();
+
     public User() {
     }
 
-    public User(UUID id, String fullName, String email, String phoneNumber, String passwordHash, String status,
-                OffsetDateTime lastLoginAt, OffsetDateTime createdAt, OffsetDateTime updatedAt,
-                Set<Role> roles, MedicalProfile medicalProfile, Set<EmergencyContact> emergencyContacts) {
+    public User(UUID id,
+                String fullName,
+                String email,
+                String phoneNumber,
+                String passwordHash,
+                String status,
+                OffsetDateTime lastLoginAt,
+                OffsetDateTime createdAt,
+                OffsetDateTime updatedAt,
+                Set<Role> roles,
+                MedicalProfile medicalProfile,
+                Set<EmergencyContact> emergencyContacts,
+                Set<EmergencyRequest> emergencyRequests) {
+
         this.id = id;
         this.fullName = fullName;
         this.email = email;
@@ -83,6 +97,7 @@ public class User {
         this.roles = roles != null ? roles : new HashSet<>();
         this.medicalProfile = medicalProfile;
         this.emergencyContacts = emergencyContacts != null ? emergencyContacts : new HashSet<>();
+        this.emergencyRequests = emergencyRequests != null ? emergencyRequests : new HashSet<>();
     }
 
     public UUID getId() {
@@ -179,5 +194,13 @@ public class User {
 
     public void setEmergencyContacts(Set<EmergencyContact> emergencyContacts) {
         this.emergencyContacts = emergencyContacts;
+    }
+
+    public Set<EmergencyRequest> getEmergencyRequests() {
+        return emergencyRequests;
+    }
+
+    public void setEmergencyRequests(Set<EmergencyRequest> emergencyRequests) {
+        this.emergencyRequests = emergencyRequests;
     }
 }

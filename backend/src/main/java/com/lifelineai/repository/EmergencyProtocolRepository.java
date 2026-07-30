@@ -12,5 +12,12 @@ public interface EmergencyProtocolRepository extends JpaRepository<EmergencyProt
 
     Optional<EmergencyProtocol> findByCode(String code);
 
-    List<EmergencyProtocol> findAllByCategoryId(UUID categoryId);
+    Optional<EmergencyProtocol> findByIdAndVerifiedTrue(UUID id);
+
+    List<EmergencyProtocol> findAllByVerifiedTrueOrderBySeverityRankAsc();
+
+    List<EmergencyProtocol> findAllByCategoryIdAndVerifiedTrueOrderBySeverityRankAsc(UUID categoryId);
+
+    List<EmergencyProtocol> findAllByCategoryCodeAndVerifiedTrueOrderBySeverityRankAsc(String categoryCode);
+
 }

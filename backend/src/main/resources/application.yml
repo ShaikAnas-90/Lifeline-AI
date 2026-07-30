@@ -31,3 +31,6 @@ app:
       secret: MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUY=
       access-token-validity-seconds: 3600
       refresh-token-validity-seconds: 2592000
+logging:
+  level:
+    org.springframework.security: TRACE

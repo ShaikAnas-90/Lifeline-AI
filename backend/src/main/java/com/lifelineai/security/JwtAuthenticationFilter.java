@@ -23,22 +23,41 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
 
-    public JwtAuthenticationFilter(JwtService jwtService,
-                                   UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(
+            JwtService jwtService,
+            UserDetailsService userDetailsService) {
+
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+
+        System.out.println("================================================");
+        System.out.println(" JwtAuthenticationFilter Bean Created");
+        System.out.println("================================================");
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain)
             throws ServletException, IOException {
+
+        System.out.println();
+        System.out.println("============== JWT FILTER START ==============");
+        System.out.println("Request URI : " + request.getRequestURI());
 
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-        // No Authorization header -> continue
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null) {
+            System.out.println("Authorization header not found.");
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        System.out.println("Authorization Header : " + authHeader);
+
+        if (!authHeader.startsWith("Bearer ")) {
+            System.out.println("Bearer token missing.");
             filterChain.doFilter(request, response);
             return;
         }
@@ -49,13 +68,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             String email = jwtService.extractEmail(token);
 
+            System.out.println("JWT Email : " + email);
+
             if (email != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(email);
 
-                if (jwtService.isTokenValid(token, userDetails)) {
+                System.out.println("Loaded User : "
+                        + userDetails.getUsername());
+
+                boolean valid =
+                        jwtService.isTokenValid(token, userDetails);
+
+                System.out.println("JWT Valid : " + valid);
+
+                if (valid) {
 
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
@@ -69,16 +98,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     SecurityContextHolder.getContext()
                             .setAuthentication(authentication);
+
+                    System.out.println("Authentication stored in SecurityContext.");
                 }
+
+            } else {
+                System.out.println("Authentication already exists or email is null.");
             }
 
-        } catch (JwtException | IllegalArgumentException ex) {
+        } catch (JwtException ex) {
 
-            System.out.println("Invalid JWT: " + ex.getMessage());
+            System.out.println("JWT Exception : " + ex.getMessage());
+            SecurityContextHolder.clearContext();
 
-            // Clear authentication if token is invalid
+        } catch (Exception ex) {
+
+            System.out.println("Unexpected Exception : " + ex.getMessage());
+            ex.printStackTrace();
             SecurityContextHolder.clearContext();
         }
+
+        System.out.println("============== JWT FILTER END ================");
+        System.out.println();
 
         filterChain.doFilter(request, response);
     }
