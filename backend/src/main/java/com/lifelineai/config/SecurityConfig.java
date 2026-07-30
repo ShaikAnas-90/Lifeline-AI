@@ -61,7 +61,8 @@ public class SecurityConfig {
                                 "/api/emergency-events/**",
                                 "/api/users/**",
                                 "/api/v1/hospitals/**",
-                                "/api/v1/bloodbanks/**"   
+                                "/api/v1/bloodbanks/**" ,
+                                "/api/v1/doctors/**"  
                                 ).permitAll()
 
                         // Everything else requires login
