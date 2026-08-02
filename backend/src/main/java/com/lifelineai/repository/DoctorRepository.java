@@ -5,12 +5,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import com.lifelineai.model.entity.Doctor;
 
 @Repository
-public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
+public interface DoctorRepository
+        extends JpaRepository<Doctor, UUID>,
+        JpaSpecificationExecutor<Doctor> {
 
     List<Doctor> findAllByOrderByFullNameAsc();
 

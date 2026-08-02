@@ -52,20 +52,27 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Public endpoints
                         .requestMatchers(
+
                                 "/health",
                                 "/error",
+
                                 "/api/auth/**",
                                 "/api/v1/auth/**",
+
                                 "/api/emergency-events/**",
                                 "/api/users/**",
-                                "/api/v1/hospitals/**",
-                                "/api/v1/bloodbanks/**" ,
-                                "/api/v1/doctors/**"  
-                                ).permitAll()
 
-                        // Everything else requires login
+                                "/api/v1/hospitals/**",
+                                "/api/v1/bloodbanks/**",
+                                "/api/v1/doctors/**",
+
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+
+                        ).permitAll()
+
                         .anyRequest().authenticated())
 
                 .authenticationProvider(authenticationProvider)
