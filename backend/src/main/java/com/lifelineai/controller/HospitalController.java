@@ -3,6 +3,7 @@ package com.lifelineai.controller;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -27,7 +28,7 @@ import jakarta.validation.Valid;
 @Validated
 @Tag(
         name = "Hospitals",
-        description = "APIs for managing hospitals, retrieving hospital details, and searching hospitals by city."
+        description = "APIs for managing hospitals, retrieving hospital details, and searching hospitals."
 )
 public class HospitalController {
 
@@ -39,7 +40,7 @@ public class HospitalController {
 
     @Operation(
             summary = "Create Hospital",
-            description = "Creates a new hospital and stores it in the system."
+            description = "Creates a new hospital."
     )
     @ApiResponses({
             @ApiResponse(
@@ -54,7 +55,6 @@ public class HospitalController {
     })
     @PostMapping
     public ResponseEntity<HospitalResponse> createHospital(
-
             @Valid
             @RequestBody
             @Parameter(description = "Hospital information", required = true)
@@ -66,14 +66,8 @@ public class HospitalController {
 
     @Operation(
             summary = "Get All Hospitals",
-            description = "Returns a list of all registered hospitals."
+            description = "Returns all hospitals."
     )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Hospitals retrieved successfully"
-            )
-    })
     @GetMapping
     public ResponseEntity<List<HospitalResponse>> getAllHospitals() {
 
@@ -82,24 +76,54 @@ public class HospitalController {
     }
 
     @Operation(
-            summary = "Get Hospital By ID",
-            description = "Retrieves complete information of a hospital using its unique ID."
+            summary = "Search Hospitals",
+            description = "Search, filter, sort and paginate hospitals."
     )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Hospital found",
-                    content = @Content(schema = @Schema(implementation = HospitalResponse.class))
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Hospital not found"
-            )
-    })
+    @GetMapping("/search")
+    public ResponseEntity<Page<HospitalResponse>> searchHospitals(
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size,
+
+            @RequestParam(defaultValue = "name")
+            String sortBy,
+
+            @RequestParam(defaultValue = "ASC")
+            String direction,
+
+            @RequestParam(required = false)
+            String city,
+
+            @RequestParam(required = false)
+            Boolean emergencyAvailable,
+
+            @RequestParam(required = false)
+            Boolean open24Hours,
+
+            @RequestParam(required = false)
+            String search) {
+
+        return ResponseEntity.ok(
+                hospitalService.searchHospitals(
+                        page,
+                        size,
+                        sortBy,
+                        direction,
+                        city,
+                        emergencyAvailable,
+                        open24Hours,
+                        search));
+    }
+
+    @Operation(
+            summary = "Get Hospital By ID",
+            description = "Returns hospital details by ID."
+    )
     @GetMapping("/{hospitalId}")
     public ResponseEntity<HospitalResponse> getHospitalById(
-
-            @Parameter(description = "Hospital UUID", required = true)
             @PathVariable UUID hospitalId) {
 
         return ResponseEntity.ok(
@@ -108,23 +132,44 @@ public class HospitalController {
 
     @Operation(
             summary = "Get Hospitals By City",
-            description = "Returns all hospitals available in the specified city."
+            description = "Returns hospitals available in a city."
     )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Hospitals retrieved successfully"
-            )
-    })
     @GetMapping("/city/{city}")
     public ResponseEntity<List<HospitalResponse>> getHospitalsByCity(
-
-            @Parameter(
-                    description = "City name (e.g. Hyderabad, Mumbai, Delhi)",
-                    required = true)
             @PathVariable String city) {
 
         return ResponseEntity.ok(
                 hospitalService.getHospitalsByCity(city));
+    }
+
+    @Operation(
+            summary = "Update Hospital",
+            description = "Updates an existing hospital."
+    )
+    @PutMapping("/{hospitalId}")
+    public ResponseEntity<HospitalResponse> updateHospital(
+
+            @PathVariable UUID hospitalId,
+
+            @Valid
+            @RequestBody
+            HospitalRequest request) {
+
+        return ResponseEntity.ok(
+                hospitalService.updateHospital(
+                        hospitalId,
+                        request));
+    }
+
+    @Operation(
+            summary = "Delete Hospital",
+            description = "Deletes a hospital."
+    )
+    @DeleteMapping("/{hospitalId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteHospital(
+            @PathVariable UUID hospitalId) {
+
+        hospitalService.deleteHospital(hospitalId);
     }
 }

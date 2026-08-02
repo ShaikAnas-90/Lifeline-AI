@@ -42,4 +42,18 @@ public final class HospitalMapper {
 
         return response;
     }
+
+    public static void updateEntity(
+            Hospital hospital,
+            HospitalRequest request) {
+
+        hospital.setName(request.getName());
+        hospital.setAddress(request.getAddress());
+        hospital.setCity(request.getCity());
+        hospital.setLatitude(request.getLatitude());
+        hospital.setLongitude(request.getLongitude());
+        hospital.setPhoneNumber(request.getPhoneNumber());
+        hospital.setEmergencyAvailable(request.getEmergencyAvailable());
+        hospital.setOpen24Hours(request.getOpen24Hours());
+    }
 }
