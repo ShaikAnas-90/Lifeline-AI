@@ -3,6 +3,7 @@ package com.lifelineai.controller;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -73,6 +74,54 @@ public class DoctorController {
     @GetMapping
     public List<DoctorResponse> getAllDoctors() {
         return doctorService.getAllDoctors();
+    }
+
+    @Operation(
+            summary = "Search Doctors",
+            description = "Search, filter, sort and paginate doctors."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Doctors retrieved successfully"
+            )
+    })
+    @GetMapping("/search")
+    public Page<DoctorResponse> searchDoctors(
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size,
+
+            @RequestParam(defaultValue = "fullName")
+            String sortBy,
+
+            @RequestParam(defaultValue = "ASC")
+            String direction,
+
+            @RequestParam(required = false)
+            String specialization,
+
+            @RequestParam(required = false)
+            UUID hospitalId,
+
+            @RequestParam(required = false)
+            Boolean available,
+
+            @RequestParam(required = false)
+            String search) {
+
+        return doctorService.searchDoctors(
+                page,
+                size,
+                sortBy,
+                direction,
+                specialization,
+                hospitalId,
+                available,
+                search);
     }
 
     @Operation(
