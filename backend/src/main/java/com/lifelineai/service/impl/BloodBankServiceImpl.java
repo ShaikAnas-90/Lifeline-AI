@@ -11,6 +11,7 @@ import com.lifelineai.model.entity.BloodBank;
 import com.lifelineai.mapper.BloodBankMapper;
 import com.lifelineai.repository.BloodBankRepository;
 import com.lifelineai.service.BloodBankService;
+import com.lifelineai.exception.ResourceNotFoundException;
 
 @Service
 public class BloodBankServiceImpl implements BloodBankService {
@@ -44,7 +45,7 @@ public class BloodBankServiceImpl implements BloodBankService {
     public BloodBankResponse getBloodBankById(UUID bloodBankId) {
 
         BloodBank bloodBank = bloodBankRepository.findById(bloodBankId)
-                .orElseThrow(() -> new RuntimeException("Blood bank not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Blood bank not found"));
 
         return BloodBankMapper.toResponse(bloodBank);
     }

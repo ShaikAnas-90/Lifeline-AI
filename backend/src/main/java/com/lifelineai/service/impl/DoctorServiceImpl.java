@@ -14,6 +14,9 @@ import com.lifelineai.model.entity.Hospital;
 import com.lifelineai.repository.DoctorRepository;
 import com.lifelineai.repository.HospitalRepository;
 import com.lifelineai.service.DoctorService;
+import com.lifelineai.exception.BusinessException;
+import com.lifelineai.exception.ResourceNotFoundException;
+
 
 @Service
 public class DoctorServiceImpl implements DoctorService {
@@ -31,15 +34,15 @@ public class DoctorServiceImpl implements DoctorService {
     public DoctorResponse createDoctor(DoctorRequest request) {
 
         if (doctorRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Doctor email already exists.");
+            throw new BusinessException("Doctor email already exists.");
         }
 
         if (doctorRepository.existsByPhoneNumber(request.getPhoneNumber())) {
-            throw new RuntimeException("Doctor phone number already exists.");
+            throw new BusinessException("Doctor phone number already exists.");
         }
 
         Hospital hospital = hospitalRepository.findById(request.getHospitalId())
-                .orElseThrow(() -> new RuntimeException("Hospital not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Hospital not found."));
 
         Doctor doctor = DoctorMapper.toEntity(request, hospital);
 
@@ -61,7 +64,7 @@ public class DoctorServiceImpl implements DoctorService {
     public DoctorResponse getDoctorById(UUID doctorId) {
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("Doctor not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found."));
 
         return DoctorMapper.toResponse(doctor);
     }
@@ -88,10 +91,10 @@ public class DoctorServiceImpl implements DoctorService {
     public DoctorResponse updateDoctor(UUID doctorId, DoctorRequest request) {
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("Doctor not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found."));
 
         Hospital hospital = hospitalRepository.findById(request.getHospitalId())
-                .orElseThrow(() -> new RuntimeException("Hospital not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Hospital not found."));
 
         DoctorMapper.updateEntity(doctor, request, hospital);
 
@@ -104,7 +107,7 @@ public class DoctorServiceImpl implements DoctorService {
     public void deleteDoctor(UUID doctorId) {
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("Doctor not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found."));
 
         doctorRepository.delete(doctor);
     }
