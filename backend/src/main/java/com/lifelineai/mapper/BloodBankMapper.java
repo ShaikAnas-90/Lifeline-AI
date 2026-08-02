@@ -44,4 +44,19 @@ public final class BloodBankMapper {
 
         return response;
     }
+
+    public static void updateEntity(
+            BloodBank bloodBank,
+            BloodBankRequest request) {
+
+        bloodBank.setName(request.getName());
+        bloodBank.setAddress(request.getAddress());
+        bloodBank.setCity(request.getCity());
+        bloodBank.setLatitude(request.getLatitude());
+        bloodBank.setLongitude(request.getLongitude());
+        bloodBank.setPhoneNumber(request.getPhoneNumber());
+        bloodBank.setBloodGroup(request.getBloodGroup());
+        bloodBank.setUnitsAvailable(request.getUnitsAvailable());
+        bloodBank.setAvailable24Hours(request.getAvailable24Hours());
+    }
 }

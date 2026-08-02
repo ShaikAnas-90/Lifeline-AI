@@ -5,12 +5,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import com.lifelineai.model.entity.BloodBank;
 
 @Repository
-public interface BloodBankRepository extends JpaRepository<BloodBank, UUID> {
+public interface BloodBankRepository
+        extends JpaRepository<BloodBank, UUID>,
+                JpaSpecificationExecutor<BloodBank> {
 
     List<BloodBank> findAllByOrderByNameAsc();
 
