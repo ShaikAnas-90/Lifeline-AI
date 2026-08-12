@@ -97,6 +97,8 @@
 
     </dependencies>
 
+    <!-- No external AI SDKs added: using simple HTTP/providers or demo provider -->
+
     <build>
 
         <plugins>
